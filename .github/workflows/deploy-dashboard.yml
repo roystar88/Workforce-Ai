@@ -1,0 +1,53 @@
+name: Deploy Workforce AI dashboard
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-dashboard.yml'
+      - 'site/**'
+      - 'results/**'
+      - 'requirements.txt'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build static dashboard
+        run: |
+          python -m pip install "$(grep '^pandas==' requirements.txt)"
+          mkdir -p _site
+          cp site/*.html _site/
+          cp -R site/assets _site/assets
+          python site/build_data.py _site/data/data.json
+          test -s _site/index.html
+          test -s _site/data/data.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
