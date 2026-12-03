@@ -4,13 +4,31 @@
 We're answering that with real data: thousands of live job postings, collected
 between 27 Sep and 1 Oct 2026, then analysed statistically.
 
-> **Status: collection FROZEN on 4 Oct 2026 (D33).** The weekly schedule and the
-> API keys have been removed. The data, analysis and website stay as they are.
-
-*Built by Dipayan & Sayak · Data collection started 27 Sep 2026*
+> **Project status.** Data collection ended on 4 Oct 2026. The dashboard
+> shows the archived snapshot. The scheduled collection workflow was removed.
 
 ### 🌐 Website: **[roystar88.github.io/Workforce-Ai](https://roystar88.github.io/Workforce-Ai/)**
 *Backup dashboard: [workforce-ai-india.streamlit.app](https://workforce-ai-india.streamlit.app)*
+
+## 🔍 How truncated job ads hid SQL demand
+
+In the initial analysis, SQL appeared in **5.7% of the 500-character snippets**
+and **60.5% of the full descriptions** sampled from analyst-titled postings.
+The chart compares separate source samples.
+
+```text
+Share of analyst postings mentioning SQL
+500-character snippets   ██                         5.7%
+Full descriptions         ████████████████████████  60.5%
+```
+
+Adzuna searches full descriptions even though its API returns short snippets.
+The pipeline used one full-text search per skill and matched the results to
+the collected postings. This let the analysis include skill tags for postings
+with advertised salaries.
+
+[Explore the skills dashboard](https://roystar88.github.io/Workforce-Ai/skills.html)
+· [See the skill-tagging code](collector/adzuna_skills.py)
 
 ---
 
@@ -21,21 +39,18 @@ Anyone preparing for data analyst roles hits the same questions:
 get you paid more, or is SQL + Excel enough?*
 
 The usual answers are opinions, course ads, or blog posts that are years old.
-We wanted **evidence from the current Indian job market**. And because the
-market moves, we wanted to measure **how it changes week to week**, not
-just take a single snapshot.
+We wanted to measure skill demand in India and see how it changed across collection runs.
 
-## 📦 What we're building
+## 📦 What we built
 
-A pipeline that tracks every open data-analyst-type job posting in India each
-week, and a **dashboard** that answers four questions:
+A data pipeline and dashboard for analysing postings collected for analyst-related roles in India.
 
 | Question | Method |
 |---|---|
 | **1. Which skills are most in demand?** | Frequency of each skill across postings |
 | **2. Which skills go with higher salaries, and by how much?** | Regression on employer-advertised salaries |
 | **3. Do different kinds of companies hire for different skill sets?** | Clustering companies by what they ask for |
-| **4. Which skills are rising or fading?** | Run-over-run trends, which grow with every new collection run |
+| **4. Which skills are rising or fading?** | Comparison across the archived collection runs |
 
 For question 3, our hypothesis is that IT-services firms want breadth across
 many tools while product companies want SQL depth, one viz tool and
@@ -51,10 +66,7 @@ its required skills are rising or fading.
 > a Y% higher salary band, controlling for other skills, so that's the skill
 > I prioritized."*
 
-Demand, salary and company-pattern results come from the large snapshot
-already collected. Trends grow with every additional collection run, which
-can be triggered on demand from GitHub (*Actions → Weekly job collection →
-Run workflow*).
+The demand, salary and company-pattern results use the archived dataset.
 
 ---
 
@@ -62,7 +74,7 @@ Run workflow*).
 
 ```mermaid
 flowchart TD
-    A["⏰ Every Monday 09:00 IST<br/>GitHub Actions runs the collector"] --> B["Adzuna API<br/>~5,600 open jobs + salaries"]
+    A["Historical weekly collection run<br/>GitHub Actions"] --> B["Adzuna API<br/>~5,600 open jobs + salaries"]
     A --> C["Company careers-page APIs<br/>Greenhouse · Lever · Ashby<br/>full job descriptions"]
     A --> D["Skill tagging<br/>1 Adzuna full-text query per skill"]
     B --> E[("data/raw/&lt;week&gt;/<br/>raw snapshots, never edited")]
@@ -101,16 +113,7 @@ flowchart TD
   Karnataka, Maharashtra and Telangana.
 - **Only 15% of postings list a salary**, so the salary analysis rests on a
   few hundred postings. Every result will be reported with its sample size.
-- **A pipeline-breaking problem, caught in week 1:** our main source returns
-  only the first 500 characters of each description. Measured on
-  analyst-titled postings, **SQL appeared in 5.7% of those snippets but in
-  60.5% of full descriptions**, because the skills list is usually in the
-  cut-off part. Salaries existed only in the truncated source and full text
-  only in the no-salary source, so almost no posting had both.
-  **Fix:** Adzuna *searches* the full text even though it only *returns* 500
-  characters. So we ask it one question per skill ("which Data Analyst jobs
-  mention SQL?"). That gives SQL in **68%** of Data Analyst postings,
-  consistent with the full-text sample, and every salaried posting gets its
+- **Skill counts depend on what the source returns.** See the comparison in [How truncated job ads hid SQL demand](#-how-truncated-job-ads-hid-sql-demand).
   real skill list.
 - **Real-world mess to handle:** "open" postings dating back to 2019,
   impossible salaries (₹78/year), anonymous employers listed as "MNC", and
@@ -146,7 +149,7 @@ Every choice that shapes the results is logged with its reasoning in
 |---|---|
 | Language | Python |
 | Data collection | `requests`, Adzuna API, Greenhouse / Lever / Ashby job-board APIs |
-| Automation | GitHub Actions (weekly cron) |
+| Automation | GitHub Actions historically collected weekly snapshots and now deploys the dashboard |
 | Storage | Compressed JSON Lines (raw layer) → SQLite (queryable layer) |
 | Cleaning | pandas |
 | Analysis | scikit-learn (regression, clustering) |
@@ -159,11 +162,11 @@ Every choice that shapes the results is logged with its reasoning in
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Collection (Adzuna + company job boards) | ✅ Weekly while building, then on demand |
+| 1 | Collection (Adzuna + company job boards) | Ended 4 Oct 2026 |
 | 2 | SQL database + skill tagging | ✅ Done |
 | 3 | Cleaning & parsing: salary, experience, location, companies | ✅ Done |
-| 4 | Analysis: skill demand, salary regression, job-type clustering, company comparison | 🔄 Preview done; final after last data run |
-| 5 | Dashboard (Streamlit, 11 pages) | ✅ [Live](https://workforce-ai-india.streamlit.app), preview data; final numbers after the last data run |
+| 4 | Analysis: skill demand, salary regression, job-type clustering, company comparison | Results cover the archived snapshot |
+| 5 | Dashboard | [Live dashboard](https://roystar88.github.io/Workforce-Ai/) · [Streamlit backup](https://workforce-ai-india.streamlit.app) |
 | 6 | Bonus: job-posting checker | ⏳ |
 
 ---
@@ -173,7 +176,7 @@ Every choice that shapes the results is logged with its reasoning in
 ```
 collector/                  ← gets the data
   config.py                 ← WHAT we collect: job titles, skills, companies, limits (edit this one)
-  run_collection.py         ← one weekly run, the script GitHub Actions calls
+  run_collection.py         ← runs one collection when configured with API keys
   adzuna.py                 ← Adzuna API: paginated, rate-limited, deduplicated
   adzuna_skills.py          ← skill tagging via Adzuna's full-text search
   ats.py                    ← company job boards (Greenhouse / Lever / Ashby)
@@ -184,7 +187,7 @@ database/                   ← makes the data queryable
   build_db.py               ← rebuilds data/workforce.db from all raw snapshots
   example_queries.sql       ← a guided SQL tour of the data, simple → advanced
 data/raw/<run_id>/          ← one folder per weekly run (raw, never edited)
-.github/workflows/          ← (removed at the freeze, D33)
+.github/workflows/          ← GitHub Pages deployment workflow
 cleaning/                   ← turns raw postings into analysis-ready rows (Phase 3)
   clean.py                  ← salary, experience, city, company rules → table postings_clean
   company_aliases.csv       ← which company names are the same company (editable)
@@ -247,8 +250,7 @@ python -m collector.run_collection           # a full weekly run
 
 ### 🤝 Working together
 - **Always pull before you start** (GitHub Desktop: *Fetch origin → Pull
-  origin*) and **push when you're done**. Every Monday the robot adds a new
-  week of data.
+  origin*) and **push when you’re done**.
 - **Changing what we collect?** Edit `collector/config.py` **and** add an entry
   to `DECISIONS.md`. Changing the search mid-study changes what the trend
   lines mean.
@@ -258,7 +260,7 @@ python -m collector.run_collection           # a full weekly run
 
 ## 💰 Cost safety: this project must always cost ₹0
 
-| Service | Plan | Free limit | Our usage |
+| Service | Plan | Free limit | Usage during collection |
 |---|---|---|---|
 | Adzuna API | Free, "Personal research" (no time limit) | 250 calls/day, 2,500/month | ~161 on Mondays, ~700/month |
 | GitHub Actions | Free (private repo) | 2,000 minutes/month | ~52 minutes/month |
