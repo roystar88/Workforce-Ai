@@ -9,7 +9,7 @@ between 27 Sep and 1 Oct 2026, then analysed statistically.
 
 *Built by Dipayan & Sayak · Data collection started 27 Sep 2026*
 
-### 🌐 Website: **[dipayan8k.github.io/workforce-ai-dashboard](https://dipayan8k.github.io/workforce-ai-dashboard/)**
+### 🌐 Website: **[roystar88.github.io/Workforce-Ai](https://roystar88.github.io/Workforce-Ai/)**
 *Backup dashboard: [workforce-ai-india.streamlit.app](https://workforce-ai-india.streamlit.app)*
 
 ---
